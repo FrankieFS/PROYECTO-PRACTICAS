@@ -7,8 +7,8 @@
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "dev": "node --watch app.js",
-    "run": "node app.js",
+    "dev": "node --env-file=.env --watch app.js",
+    "run": "node --env-file=.env app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
