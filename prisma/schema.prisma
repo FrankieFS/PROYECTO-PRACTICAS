@@ -5,20 +5,47 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  
 }
 
+//Esta es mi tabla de Usuarios
 model usuario {
   id               Int       @id @default(autoincrement())
   nombre           String?   @db.VarChar(70)
   apellido         String?   @db.VarChar(70)
-  correo           String?   @db.VarChar(100)
+  correo           String?   @unique @db.VarChar(100) // @unique para no permitir correos duplicados
   fecha_nacimiento DateTime? @db.Date
+  clave       String?   @db.VarChar(255)
+
+  registros        registroHoras[]
 }
 
+// Esta es mi tabla de Supervisores
 model supervisor {
   id               Int       @id @default(autoincrement())
   nombre           String?   @db.VarChar(70)
   apellido         String?   @db.VarChar(70)
-  correo           String?   @db.VarChar(100)
+  correo           String?   @unique @db.VarChar(100) // En Supervisores tambien con @unique
   fecha_nacimiento DateTime? @db.Date
+  clave       String?   @db.VarChar(255)
+
+  registrosAprobados registroHoras[]
+}
+
+// Esta es mi tabla de Registro de Horas
+model registroHoras {
+  id           Int       @id @default(autoincrement())
+  fecha        DateTime  @db.Date
+  horas        Int
+  descripcion  String    @db.Text
+  evidenciaUrl String?   @db.VarChar(255)
+  estado       String    @default("Pendiente") @db.VarChar(50) // Pendiente, Aprobado, Rechazado
+  creadoEn     DateTime  @default(now())
+
+  // Esto me ayudará con las relaciones entre Usuarios y Supervisores para guardas los registros de las horas de alumnos pendientes y aprobadas por supervisores
+  usuarioId    Int
+  usuario      usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  
+  supervisorId Int?
+  supervisor   supervisor? @relation(fields: [supervisorId], references: [id], onDelete: SetNull)
 }

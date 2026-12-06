@@ -3,6 +3,7 @@ import morgan from 'morgan';
 import cors from 'cors';
 import UsuarioRouter from './src/routes/usuario.route.js';
 import SupervisorRouter from './src/routes/supervisor.route.js';
+import RegistroHorasRouter from './src/routes/registroHoras.route.js';
 
 
 const app = express();
@@ -16,6 +17,7 @@ app.use(morgan('dev')); // para las peticiones HTTP
 
 app.use('/usuarios', UsuarioRouter)
 app.use('/supervisores', SupervisorRouter)
+app.use('/registros', RegistroHorasRouter)
 
 
 app.listen(PORT, () => {
