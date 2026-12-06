@@ -18,6 +18,7 @@ Para esto se hará uso de tecnologías como:
 
 El alcanze de este proyecto aun se encuentra en un LocalHost.
 
+
 ## 🔌 Listado de Endpoints
 
 ### Endpoints de Usuarios
@@ -44,26 +45,60 @@ El alcanze de este proyecto aun se encuentra en un LocalHost.
 ```text
 PROYECTO PRACTICAS/
 │
-├── 📂 FrontEnd/                  # Interfaz de usuario
-│   ├── 📂 css/                   # Hojas de estilo
-│   ├── 📂 js/                    # Lógica del lado del cliente
-│   └── 📄 index.html             # Página principal
+├── 📂 frontend/                  # Interfaz de usuario (React + Vite)
+│   ├── 📂 public/                # Archivos estáticos públicos (imágenes, iconos)
+│   ├── 📂 src/                   # Código fuente de React
+│   │   ├── 📂 Paginas/           # Vistas principales de la aplicación
+│   │   │   ├── ⚛️ Inicio.jsx
+│   │   │   ├── ⚛️ Alumnos.jsx
+│   │   │   ├── ⚛️ Resumen.jsx
+│   │   │   └── ⚛️ Detalle.jsx
+│   │   ├── 🎨 styles.css         # Estilos globales de la aplicación
+│   │   ├── ⚛️ App.jsx            # Configuración de rutas
+│   │   └── ⚛️ main.jsx           # Punto de entrada de React
+│   ├── 📄 index.html             # HTML base de React
+│   ├── 📄 package.json           # Dependencias del frontend (axios, react-router, etc.)
+│   └── 📄 vite.config.js         # Configuración de Vite
 │
-├── 📂 src/                       # Código fuente del Backend
+├── 📂 src/                       # Código fuente del Backend (Node.js + Express)
+│   ├── 📂 config/                # Configuración de base de datos (Prisma)
+│   │   └── ⚙️ prisma.js
+│   │
 │   ├── 📂 controllers/           # Controladores (manejo de req/res)
 │   │   ├── ⚙️ supervisor.controller.js
 │   │   └── ⚙️ usuario.controller.js
+│   │
+│   ├── 📂 repos/                 # Consultas a la base de datos
+│   │   ├── 🗄️ supervisor.repo.js
+│   │   └── 🗄️ usuario.repo.js
 │   │
 │   ├── 📂 routes/                # Definición de rutas de la API
 │   │   ├── 🌿 supervisor.route.js
 │   │   └── 🌿 usuario.route.js
 │   │
-│   └── 📂 services/              # Lógica de negocio y acceso a datos
-│       ├── ⚠️ supervisor.service.js
-│       └── ⚠️ usuario.service.js
+│   ├── 📂 services/              # Lógica de negocio
+│   │   ├── ⚠️ supervisor.service.js
+│   │   └── ⚠️ usuario.service.js
+│   │
+│   └── 📂 generated/             # Cliente de Prisma generado
 │
-├── 📂 node_modules/              # Dependencias del proyecto (no subir a GitHub)
-├── 📄 app.js                     # Archivo principal / Punto de entrada del servidor
-├── 📄 package.json               # Configuración y dependencias de Node.js
+├── 📂 node_modules/              # Dependencias del Backend (ignorado en Git)
+├── 📄 .env                       # Variables de entorno (ignorado en Git)
+├── 📄 .gitignore                 # Archivos y carpetas ignorados por Git
+├── 📄 app.js                     # Archivo principal / Punto de entrada del servidor Express
+├── 📄 package.json               # Configuración y dependencias del Backend
 ├── 📄 package-lock.json          # Historial exacto de dependencias
+├── 📄 prisma7.config.ts          # Configuración de Prisma
 └── 📄 README.md                  # Documentación del proyecto
+```
+
+## 🚀 Cómo ejecutar el proyecto localmente
+1. Clonar el repositorio.
+2. Instalar dependencias del Backend: `npm install` (en la raíz).
+3. Instalar dependencias del Frontend: `cd frontend` y luego `npm install`.
+4. Levantar el Backend: `npm run dev` (en la raíz).
+5. Levantar el Frontend: `npm run dev` (dentro de la carpeta `frontend`).
+
+
+Tecnologías que fueron usadas para este proyecto: 
+Node.js, Express, PostgreSQL con DBeaber, Prisma ORM, React, Vite, CSS puro, Docker para contenerización, Git y GitHub para control de versiones, Visual Studio Code como IDE y Postman para pruebas de API.
