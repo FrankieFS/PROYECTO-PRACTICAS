@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model usuario {
+  id               Int       @id @default(autoincrement())
+  nombre           String?   @db.VarChar(70)
+  apellido         String?   @db.VarChar(70)
+  correo           String?   @db.VarChar(100)
+  fecha_nacimiento DateTime? @db.Date
+}
+
+model supervisor {
+  id               Int       @id @default(autoincrement())
+  nombre           String?   @db.VarChar(70)
+  apellido         String?   @db.VarChar(70)
+  correo           String?   @db.VarChar(100)
+  fecha_nacimiento DateTime? @db.Date
+}

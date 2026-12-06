@@ -1,0 +1,18 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
+
+# Para ignorar los node_modules del frontend de React
+frontend/node_modules
+
+# Esto ignorar la carpeta de construcción
+frontend/dist
+
+# Ignorar archivos barusa que genera como caché en la pc
+.DS_Store
+Thumbs.db
+
+# Ignorar archivos de logs o caché de React
+frontend/.vite

@@ -1,48 +1,61 @@
-import pool from '../config/db.js';
+
+import prisma from '../config/prisma.js';
+
+function parseId(id) {
+    const parsedId = Number(id);
+    return Number.isInteger(parsedId) ? parsedId : null;
+}
+
 
 export async function ObtenerUsuarios() {
-    const query = 'SELECT * FROM  usuario ORDER BY id';
-    const { rows } = await pool.query(query);
-
-    return rows
+    const usuarios = await prisma.usuario.findMany(
+        {
+            orderBy: { id: 'asc' }
+        }
+    );
+    return usuarios;
 }
 
 export async function ObtenerUsuarioPorId(id) {
-    const query = 'SELECT * FROM usuario WHERE id = $1';
-    const { rows } = await pool.query(query, [id]);
-
-    return rows[0];
+    const parsedId = parseId(id);
+    const usuarios = await prisma.usuario.findUnique(
+        {
+            where: { id: parsedId }
+        }
+    );
+    return usuarios;
 }
 
 export async function CrearUsuario(usuario) {
-    const { nombre, apellido, correo, fecha_nacimiento } = usuario;
-
-    const query = `INSERT INTO usuario (nombre, apellido, correo, fecha_nacimiento)
-                   VALUES ($1, $2, $3, $4)
-                   RETURNING id, nombre, apellido, correo, fecha_nacimiento`;
-
-    const  { rows } = await pool.query(query, [nombre, apellido, correo, fecha_nacimiento]);
-    return rows[0];
+    const usuarioCreado = await prisma.usuario.create({
+        data: {
+            nombre: usuario.nombre,
+            apellido: usuario.apellido,
+            correo: usuario.correo,
+            fecha_nacimiento: new Date(usuario.fecha_nacimiento)
+        }
+    });
+    return usuarioCreado;
 }
 
 export async function ActualizarUsuario(id, usuario) {
-    const { nombre, apellido, correo, fecha_nacimiento } = usuario;
-
-    const query = `UPDATE usuario SET
-                   nombre=$2,
-                   apellido=$3,
-                   correo=$4,
-                   fecha_nacimiento=$5
-                   WHERE id = $1
-                   RETURNING id, nombre, apellido, correo, fecha_nacimiento`;
-
-    const  { rows } = await pool.query(query, [id, nombre, apellido, correo, fecha_nacimiento]);
-    return rows[0];
+    const parsedId = parseId(id);
+    const usuarioActualizado = await prisma.usuario.update({
+        where: { id: parsedId },
+        data: {
+            nombre: usuario.nombre,
+            apellido: usuario.apellido,
+            correo: usuario.correo,
+            fecha_nacimiento: new Date(usuario.fecha_nacimiento)
+        }
+    });
+    return usuarioActualizado;
 }
 
 export async function EliminarUsuario(id) {
-    const query = 'DELETE FROM usuario WHERE ID = $1';
-    const { rowCount } = await pool.query(query, [id])
-
-    return rowCount > 0;
+    const parsedId = parseId(id);
+    const { count } = await prisma.usuario.deleteMany({
+        where: { id: parsedId }
+    });
+    return count > 0;
 }
