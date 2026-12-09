@@ -32,7 +32,8 @@ export async function CrearSupervisor(supervisor) {
             nombre: supervisor.nombre,
             apellido: supervisor.apellido,
             correo: supervisor.correo,
-            fecha_nacimiento: new Date(supervisor.fecha_nacimiento)
+            fecha_nacimiento: new Date(supervisor.fecha_nacimiento),
+            password: supervisor.password
         }
     });
     return supervisorCreado;

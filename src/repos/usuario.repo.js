@@ -32,7 +32,8 @@ export async function CrearUsuario(usuario) {
             nombre: usuario.nombre,
             apellido: usuario.apellido,
             correo: usuario.correo,
-            fecha_nacimiento: new Date(usuario.fecha_nacimiento)
+            fecha_nacimiento: new Date(usuario.fecha_nacimiento),
+            password: usuario.password
         }
     });
     return usuarioCreado;

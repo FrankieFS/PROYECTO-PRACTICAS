@@ -1,109 +1,77 @@
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import axios from 'axios';
+import { Box, Typography, Button, Container, Paper } from '@mui/material';
+import SchoolIcon from '@mui/icons-material/School';
+import LoginIcon from '@mui/icons-material/Login';
+import GroupIcon from '@mui/icons-material/Group';
 
-export default function Inicio() {
-  // Estados para el formulario de horas
-  const [fecha, setFecha] = useState('20 / 10 / 2026');
-  const [horas, setHoras] = useState('4');
-  const [actividades, setActividades] = useState('Apoyo en la preparación de recursos digitales...');
-
-  const guardarRegistro = async (e) => {
-    e.preventDefault();
-    // Aquí conectarías con tu backend real cuando crees la ruta
-    console.log('Guardando:', { fecha, horas, actividades });
-    alert('Simulación: Registro guardado en consola');
-  };
-
+export default function Home() {
   return (
-    <main className="page-container page-container--home">
-      <header className="page-header">
-        <h1 className="page-title">Registro de horas</h1>
-        <p className="page-subtitle">Vinculación y prácticas preprofesionales</p>
-      </header>
+    <Box 
+      sx={{ 
+        minHeight: '100vh', 
+        display: 'flex', 
+        flexDirection: 'column', 
+        justifyContent: 'center', 
+        alignItems: 'center',
+        bgcolor: 'var(--bg-page)',
+        p: 3
+      }}
+    >
+      <Container maxWidth="md">
+        <Paper 
+          elevation={3} 
+          sx={{ 
+            p: { xs: 4, md: 8 }, 
+            textAlign: 'center', 
+            borderRadius: 4,
+            borderTop: '8px solid var(--brand-primary)' // Un detalle visual con tu color
+          }}
+        >
+          {/* Ícono de MUI */}
+          <SchoolIcon sx={{ fontSize: 80, color: 'var(--brand-primary)', mb: 2 }} />
 
-      <nav className="page-nav">
-        <Link to="/" className="nav-link nav-link--active">Registro de horas</Link>
-        <Link to="/alumnos-supervisores" className="nav-link">Alumnos y supervisores</Link>
-      </nav>
+          <Typography variant="subtitle1" sx={{ fontWeight: 'bold', letterSpacing: 1, color: 'var(--brand-primary)', mb: 1, textTransform: 'uppercase' }}>
+            Instituto Superior Tecnológico Liceo Cristiano
+          </Typography>
 
-      <section className="content-stack">
-        <form className="card" onSubmit={guardarRegistro}>
-          <h2 className="card-title">Nuevo registro</h2>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 700, color: 'var(--text-primary)', mb: 3 }}>
+            Sistema de Gestión de Horas de Vinculación y Prácticas Preprofesionales
+          </Typography>
 
-          <div className="form-fields">
-            <div className="form-row">
-              <div className="field-group field-group--grow">
-                <label className="field-label">Fecha de la actividad</label>
-                <input 
-                  type="text" 
-                  className="field-input" 
-                  value={fecha} 
-                  onChange={(e) => setFecha(e.target.value)} 
-                />
-              </div>
-              <div className="field-group field-group--hours">
-                <label className="field-label">Horas realizadas</label>
-                <input 
-                  type="number" 
-                  className="field-input" 
-                  value={horas} 
-                  onChange={(e) => setHoras(e.target.value)} 
-                />
-              </div>
-            </div>
+          <Typography variant="body1" sx={{ color: 'var(--text-secondary)', mb: 5, maxWidth: '600px', mx: 'auto', lineHeight: 1.6 }}>
+            Bienvenido a la plataforma oficial para el registro, control y validación de horas de vinculación y prácticas. Administra tu progreso de manera rápida y segura.
+          </Typography>
 
-            <div className="field-group">
-              <label className="field-label">Actividades realizadas</label>
-              <textarea 
-                className="field-textarea" 
-                value={actividades}
-                onChange={(e) => setActividades(e.target.value)}
-              ></textarea>
-            </div>
-          </div>
+          {/* Botones con MUI */}
+          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Button 
+              component={Link} 
+              to="/registro" // Boton para registrar usuario
+              variant="contained" 
+              size="large"
+              startIcon={<GroupIcon />}
+              sx={{ bgcolor: 'var(--brand-primary)', '&:hover': { bgcolor: 'var(--brand-primary-hover)' }, px: 4, py: 1.5, textTransform: 'none', fontSize: '1rem' }}
+            >
+              Registrar Usuario
+            </Button>
 
-          <div className="form-actions">
-            <p className="helper-note">Datos de ejemplo. Prototipo sin funcionalidades.</p>
-            <button type="submit" className="btn btn--primary">Guardar registro</button>
-          </div>
-        </form>
+            <Button 
+              component={Link} 
+              to="/login" // Boton para iniciar sesión
+              variant="outlined" 
+              size="large"
+              startIcon={<LoginIcon />}
+              sx={{ color: 'var(--brand-primary)', borderColor: 'var(--brand-primary)', '&:hover': { borderColor: 'var(--brand-primary-hover)', bgcolor: 'rgba(50, 101, 206, 0.04)' }, px: 4, py: 1.5, textTransform: 'none', fontSize: '1rem' }}
+            >
+              Iniciar Sesión
+            </Button>
+          </Box>
+        </Paper>
 
-        <section className="card">
-          <h2 className="card-title">Datos del estudiante</h2>
-          <div className="student-info">
-            <p className="student-name">Fierro Suárez Franklin Estuardo</p>
-            <p className="student-email">franklin.fierro@tecnologicoliceocristiano.edu.ec</p>
-          </div>
-          <Link to="/resumen-horas" className="btn btn--primary">Generar reporte PDF</Link>
-        </section>
-
-        <section className="card">
-          <h2 className="card-title">Registros de ejemplo</h2>
-          <div className="data-table">
-            <div className="table-row table-row--records table-row--header">
-              <span>Fecha</span>
-              <span>Horas</span>
-              <span>Actividad</span>
-            </div>
-            {/* Usamos Link en lugar de <a> para que no recargue la página */}
-            <Link to="/detalle-registro" className="table-row table-row--records">
-              <span>20 / 10 / 2026</span>
-              <span>4</span>
-              <span>Preparación de recursos digitales para taller comunitario</span>
-            </Link>
-            <Link to="/detalle-registro" className="table-row table-row--records table-row--last">
-              <span>18 / 10 / 2026</span>
-              <span>6</span>
-              <span>Apoyo en diseño de materiales de difusión</span>
-            </Link>
-          </div>
-          <div className="table-total">
-            <span>Total registrado</span>
-            <span>18 h</span>
-          </div>
-        </section>
-      </section>
-    </main>
+        <Typography variant="body2" sx={{ textAlign: 'center', mt: 4, color: 'var(--text-placeholder)' }}>
+          © 2026 - Proyecto de Tesis. Todos los derechos reservados.
+        </Typography>
+      </Container>
+    </Box>
   );
 }

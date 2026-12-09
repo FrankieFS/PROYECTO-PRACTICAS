@@ -4,6 +4,7 @@ import cors from 'cors';
 import UsuarioRouter from './src/routes/usuario.route.js';
 import SupervisorRouter from './src/routes/supervisor.route.js';
 import RegistroHorasRouter from './src/routes/registroHoras.route.js';
+import AuthRouter from './src/routes/auth.route.js';
 
 
 const app = express();
@@ -15,9 +16,10 @@ app.use(express.json())
 app.use(morgan('dev')); // para las peticiones HTTP
 
 
-app.use('/usuarios', UsuarioRouter)
-app.use('/supervisores', SupervisorRouter)
-app.use('/registros', RegistroHorasRouter)
+app.use('/api/usuarios', UsuarioRouter)
+app.use('/api/supervisores', SupervisorRouter)
+app.use('/api/registros', RegistroHorasRouter)
+app.use('/api/auth', AuthRouter);
 
 
 app.listen(PORT, () => {
