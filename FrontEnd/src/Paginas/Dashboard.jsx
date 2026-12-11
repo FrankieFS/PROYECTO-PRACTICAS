@@ -5,14 +5,16 @@ import { AccessTime, CheckCircle, PendingActions, History, MoreTime } from '@mui
 import api from '../services/api';
 import { obtenerSesion } from '../utils/sesion';
 import { generarPdfRegistro } from '../utils/generarPdfRegistro';
+import { useNotificacion } from '../utils/notificacion';
 import TarjetaRegistro from '../Componentes/TarjetaRegistro';
 import MetaHorasCard from '../Componentes/MetaHorasCard';
 
 const META_HORAS_PREDETERMINADA = 240;
 
 export default function Dashboard() {
-  // Aquí leo los datos de mi sesión actual en una sola llamada
+  // Aquí leo los datos de mi sesión actual y obtengo mi función global de alertas Snackbar
   const { usuario: usuarioLogueado, esSupervisor } = obtenerSesion();
+  const { mostrarNotificacion } = useNotificacion();
   const nombreAlumno = usuarioLogueado?.nombre || 'Estudiante';
   const usuarioId = usuarioLogueado?.id;
 
@@ -77,19 +79,21 @@ export default function Dashboard() {
   // Este bloque guarda la nueva meta personalizada de horas directamente en PostgreSQL
   const guardarMetaHoras = async (nuevaMeta) => {
     if (!usuarioId) {
-      alert('No se encontró una sesión activa.');
+      mostrarNotificacion('No se encontró una sesión activa.', 'warning');
       return false;
     }
 
     setGuardandoMeta(true);
     try {
+      // Envío el PATCH a /api/usuarios/:id/meta y actualizo mi estado local y localStorage
       const { data } = await api.patch(`/usuarios/${usuarioId}/meta`, { meta_horas: nuevaMeta });
       setMetaHoras(data.usuario.meta_horas);
       localStorage.setItem('usuario', JSON.stringify(data.usuario));
+      mostrarNotificacion(`Meta de horas actualizada a ${data.usuario.meta_horas} h.`, 'success');
       return true;
     } catch (err) {
       console.error('Error al actualizar meta de horas:', err);
-      alert(err.response?.data?.error || 'No se pudo actualizar la meta de horas.');
+      mostrarNotificacion(err.response?.data?.error || 'No se pudo actualizar la meta de horas.', 'error');
       return false;
     } finally {
       setGuardandoMeta(false);
@@ -103,10 +107,12 @@ export default function Dashboard() {
     setEliminandoId(id);
     try {
       await api.delete(`/registros/${id}`);
+      // Quito el registro borrado de mi lista en memoria sin tener que recargar toda la página
       setRegistros((prev) => prev.filter((reg) => reg.id !== id));
+      mostrarNotificacion('Registro de horas eliminado correctamente.', 'success');
     } catch (err) {
       console.error('Error al eliminar registro:', err);
-      alert(err.response?.data?.error || 'No se pudo eliminar el registro.');
+      mostrarNotificacion(err.response?.data?.error || 'No se pudo eliminar el registro.', 'error');
     } finally {
       setEliminandoId(null);
     }
@@ -128,12 +134,11 @@ export default function Dashboard() {
       <Grid container spacing={4} justifyContent="center">
         {tarjetasResumen.map(({ titulo, valor, fondo, borde, colorTexto, colorIcono, icono: Icono }) => (
           <Grid key={titulo} size={{ xs: 12, sm: 4 }}>
+            {/* Cada tarjeta hereda borderRadius y sombra del tema global en main.jsx y solo personaliza su color pastel */}
             <Card
               sx={{
-                borderRadius: 5,
                 bgcolor: fondo,
                 border: `1px solid ${borde}`,
-                boxShadow: '0px 8px 24px rgba(0,0,0,0.06)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -186,11 +191,8 @@ export default function Dashboard() {
             sx={{
               bgcolor: 'var(--brand-primary)',
               '&:hover': { bgcolor: 'var(--brand-primary-hover)', transform: 'translateY(-1px)' },
-              borderRadius: 2.5,
               px: 2.5,
               py: 1.1,
-              fontWeight: 700,
-              textTransform: 'none',
               boxShadow: '0px 4px 12px rgba(50, 101, 206, 0.25)',
               transition: 'all 0.2s ease-in-out'
             }}

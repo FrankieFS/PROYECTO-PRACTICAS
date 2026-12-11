@@ -3,9 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Box, Typography, TextField, Button, MenuItem, Paper } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
 import api from '../services/api';
+import { useNotificacion } from '../utils/notificacion';
 
 export default function Registro() {
   const navigate = useNavigate();
+  // Con este hook muestro las alertas visuales de confirmación o error con Snackbar
+  const { mostrarNotificacion } = useNotificacion();
 
   // Aquí guardo los datos que el usuario va escribiendo en el formulario de registro
   const [formData, setFormData] = useState({
@@ -18,24 +21,25 @@ export default function Registro() {
   });
   const [loading, setLoading] = useState(false);
 
-  // Esta función me ayuda a actualizar dinámicamente cada campo del formulario
+  // Esta función me ayuda a actualizar dinámicamente cada campo del formulario según su atributo name
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Este bloque me permite enviar el nuevo usuario o supervisor a mi backend para guardarlo en PostgreSQL
+  // Este bloque me permite enviar el nuevo alumno o supervisor a mi backend (donde bcryptjs encripta la contraseña)
   const registrar = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
+      // Decido dinámicamente si guardo la cuenta en la tabla usuario o en la tabla supervisor
       const endpoint = formData.tipo === 'usuario' ? '/usuarios' : '/supervisores';
       await api.post(endpoint, { ...formData, correo: formData.correo.trim() });
 
-      alert('¡Registro exitoso! Ahora puedes iniciar sesión.');
+      mostrarNotificacion('¡Registro exitoso! Ahora puedes iniciar sesión.', 'success');
       navigate('/login');
     } catch (error) {
       console.error(error);
-      alert(error.response?.data?.error || 'Error al registrar. Revisa la consola.');
+      mostrarNotificacion(error.response?.data?.error || 'Error al registrar la cuenta.', 'error');
     } finally {
       setLoading(false);
     }
@@ -44,7 +48,7 @@ export default function Registro() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: 'var(--bg-page)', p: 3 }}>
       <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: '500px', borderRadius: 4 }}>
-        <Button component={Link} to="/" startIcon={<ArrowBack />} sx={{ mb: 2, color: 'var(--brand-primary)', textTransform: 'none', px: 0 }}>
+        <Button component={Link} to="/" startIcon={<ArrowBack />} sx={{ mb: 2, color: 'var(--brand-primary)', px: 0 }}>
           Volver
         </Button>
 

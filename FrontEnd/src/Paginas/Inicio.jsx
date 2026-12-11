@@ -31,7 +31,7 @@ export default function Inicio() {
               variant="contained"
               size="large"
               startIcon={<Group />}
-              sx={{ bgcolor: 'var(--brand-primary)', '&:hover': { bgcolor: 'var(--brand-primary-hover)' }, px: 4, py: 1.5, textTransform: 'none', fontSize: '1rem' }}
+              sx={{ bgcolor: 'var(--brand-primary)', '&:hover': { bgcolor: 'var(--brand-primary-hover)' }, px: 4, py: 1.5, fontSize: '1rem' }}
             >
               Registrar Usuario
             </Button>
@@ -42,7 +42,7 @@ export default function Inicio() {
               variant="outlined"
               size="large"
               startIcon={<Login />}
-              sx={{ color: 'var(--brand-primary)', borderColor: 'var(--brand-primary)', '&:hover': { borderColor: 'var(--brand-primary-hover)', bgcolor: 'rgba(50, 101, 206, 0.04)' }, px: 4, py: 1.5, textTransform: 'none', fontSize: '1rem' }}
+              sx={{ color: 'var(--brand-primary)', borderColor: 'var(--brand-primary)', '&:hover': { borderColor: 'var(--brand-primary-hover)', bgcolor: 'rgba(50, 101, 206, 0.04)' }, px: 4, py: 1.5, fontSize: '1rem' }}
             >
               Iniciar Sesión
             </Button>

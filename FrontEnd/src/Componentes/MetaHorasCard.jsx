@@ -1,28 +1,31 @@
 import { useState } from 'react';
 import { Box, Typography, Card, Button, LinearProgress, TextField, IconButton, Tooltip } from '@mui/material';
 import { EmojiEvents, Edit, Check, Close } from '@mui/icons-material';
+import { useNotificacion } from '../utils/notificacion';
 
 // Este componente encapsula mi tarjeta de Meta de Horas, barra progresiva y control de edición
 export default function MetaHorasCard({ metaHoras, horasAprobadas, horasPendientes, totalHoras, guardando, onGuardarMeta }) {
+  const { mostrarNotificacion } = useNotificacion();
   const [editando, setEditando] = useState(false);
   const [metaTemporal, setMetaTemporal] = useState(String(metaHoras));
 
+  // Aquí calculo los porcentajes para la barra doble (aprobadas y registradas) y las horas restantes
   const progresoAprobado = Math.min(100, Math.round((horasAprobadas / metaHoras) * 100));
   const progresoTotal = Math.min(100, Math.round((totalHoras / metaHoras) * 100));
   const horasRestantes = Math.max(0, metaHoras - horasAprobadas);
 
-  // Aquí abro el modo de edición con el valor actual de la meta
+  // Aquí abro el modo de edición precargando el valor actual de la meta
   const iniciarEdicion = () => {
     setMetaTemporal(String(metaHoras));
     setEditando(true);
   };
 
-  // Este bloque valida y envía la nueva meta para guardarla en PostgreSQL
+  // Este bloque valida el número ingresado y lo envía al Dashboard para guardarlo en PostgreSQL
   const aplicarMeta = async (e) => {
     e.preventDefault();
     const valorNumerico = parseInt(metaTemporal, 10);
     if (isNaN(valorNumerico) || valorNumerico <= 0 || valorNumerico > 2000) {
-      alert('Por favor ingresa una cantidad válida de horas entre 1 y 2000.');
+      mostrarNotificacion('Ingresa una cantidad válida de horas entre 1 y 2000.', 'warning');
       return;
     }
 
@@ -31,16 +34,8 @@ export default function MetaHorasCard({ metaHoras, horasAprobadas, horasPendient
   };
 
   return (
-    <Card
-      sx={{
-        mt: 4,
-        borderRadius: 5,
-        bgcolor: 'white',
-        border: '1px solid var(--border-color)',
-        boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
-        p: { xs: 3, sm: 4 }
-      }}
-    >
+    // Esta Card hereda los estilos base (bordes redondeados, sombra y borde) desde main.jsx
+    <Card sx={{ mt: 4, p: { xs: 3, sm: 4 } }}>
       <Box
         sx={{
           display: 'flex',
@@ -90,7 +85,7 @@ export default function MetaHorasCard({ metaHoras, horasAprobadas, horasPendient
                 value={metaTemporal}
                 onChange={(e) => setMetaTemporal(e.target.value)}
                 slotProps={{ htmlInput: { min: 1, max: 2000 } }}
-                sx={{ width: 110, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                sx={{ width: 110 }}
               />
               <Button
                 type="submit"
@@ -98,15 +93,7 @@ export default function MetaHorasCard({ metaHoras, horasAprobadas, horasPendient
                 size="small"
                 disabled={guardando}
                 startIcon={<Check fontSize="small" />}
-                sx={{
-                  bgcolor: 'var(--brand-primary)',
-                  '&:hover': { bgcolor: 'var(--brand-primary-hover)' },
-                  borderRadius: 2,
-                  px: 1.8,
-                  py: 0.85,
-                  fontWeight: 700,
-                  textTransform: 'none'
-                }}
+                sx={{ bgcolor: 'var(--brand-primary)', '&:hover': { bgcolor: 'var(--brand-primary-hover)' }, px: 1.8, py: 0.85 }}
               >
                 {guardando ? 'Guardando...' : 'Aplicar'}
               </Button>
@@ -147,11 +134,8 @@ export default function MetaHorasCard({ metaHoras, horasAprobadas, horasPendient
                   color: 'var(--brand-primary)',
                   borderColor: 'var(--border-color)',
                   '&:hover': { borderColor: 'var(--brand-primary)', bgcolor: 'rgba(50, 101, 206, 0.04)' },
-                  borderRadius: 2,
                   px: 1.6,
-                  py: 0.6,
-                  fontWeight: 700,
-                  textTransform: 'none'
+                  py: 0.6
                 }}
               >
                 Editar

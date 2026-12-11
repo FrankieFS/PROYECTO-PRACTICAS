@@ -16,6 +16,7 @@ export default function TarjetaRegistro({
   eliminando = false,
   actualizando = false
 }) {
+  // Aquí obtengo los colores del borde/etiqueta según el estado (Pendiente, Aprobado o Rechazado)
   const estilos = obtenerEstilosEstado(registro.estado);
   const fechaFormateada = formatearFecha(registro.fecha);
   const esResumen = variante === 'resumen';
@@ -76,6 +77,7 @@ export default function TarjetaRegistro({
         )}
       </Box>
 
+      {/* Detengo la propagación de clic en los botones para que no abran el visor modal del supervisor */}
       <Box
         onClick={esInteractiva ? (e) => e.stopPropagation() : undefined}
         sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, flexShrink: 0 }}
@@ -112,9 +114,7 @@ export default function TarjetaRegistro({
                   borderRadius: 2,
                   px: 1.8,
                   py: 0.7,
-                  fontWeight: 700,
                   fontSize: '0.8rem',
-                  textTransform: 'none',
                   boxShadow: '0px 3px 8px rgba(50, 101, 206, 0.22)',
                   '&.Mui-disabled': { bgcolor: '#E2E8F0', color: '#94A3B8', border: '1px solid #CBD5E1', boxShadow: 'none' }
                 }}
@@ -140,9 +140,7 @@ export default function TarjetaRegistro({
               borderRadius: 2,
               px: 1.8,
               py: 0.7,
-              fontWeight: 700,
               fontSize: '0.8rem',
-              textTransform: 'none',
               boxShadow: '0px 3px 8px rgba(22, 163, 74, 0.22)',
               '&.Mui-disabled': { bgcolor: '#E2E8F0', color: '#94A3B8', boxShadow: 'none' }
             }}
@@ -167,9 +165,7 @@ export default function TarjetaRegistro({
               borderRadius: 2,
               px: 1.8,
               py: 0.65,
-              fontWeight: 700,
               fontSize: '0.8rem',
-              textTransform: 'none',
               '&.Mui-disabled': { color: '#94A3B8', borderColor: '#E2E8F0', bgcolor: '#F8FAFC' }
             }}
           >

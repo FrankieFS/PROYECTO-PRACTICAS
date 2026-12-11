@@ -3,13 +3,15 @@ import { Box, Typography, Card, Chip, Button, Divider, TextField, InputAdornment
 import { Group, History, ArrowBack, ChevronRight, Search, Email } from '@mui/icons-material';
 import api from '../../services/api';
 import { obtenerSesion } from '../../utils/sesion';
+import { useNotificacion } from '../../utils/notificacion';
 import TarjetaEstudiante from '../../Componentes/TarjetaEstudiante';
 import TarjetaRegistro from '../../Componentes/TarjetaRegistro';
 import VisorRegistroSupervisor from '../../Componentes/VisorRegistroSupervisor';
 
 export default function SupervisorInicio() {
-  // Aquí leo los datos del supervisor en sesión para mostrar su saludo y registrar quién aprueba o desaprueba
+  // Aquí leo los datos del supervisor en sesión y obtengo mi función de alertas Snackbar
   const { usuario: supervisorLogueado } = obtenerSesion();
+  const { mostrarNotificacion } = useNotificacion();
   const nombreSupervisor = supervisorLogueado?.nombre || 'Supervisor';
   const supervisorId = supervisorLogueado?.id;
 
@@ -99,19 +101,27 @@ export default function SupervisorInicio() {
   const cambiarEstadoRegistro = async (registroId, nuevoEstado, observacion = null) => {
     setActualizandoId(registroId);
     try {
+      // Envío el PATCH con el nuevo estado, el id del supervisor que evalúa y la observación si fue rechazado
       const { data } = await api.patch(`/registros/${registroId}/estado`, {
         estado: nuevoEstado,
         supervisorId,
         observacion
       });
 
+      // Actualizo tanto la lista de registros como el visor modal abierto para reflejar el cambio al instante
       const actualizado = data.registro;
       setRegistrosUsuario((prev) => prev.map((reg) => (reg.id === registroId ? { ...reg, ...actualizado } : reg)));
       setRegistroActivo((prev) => (prev && prev.id === registroId ? { ...prev, ...actualizado } : prev));
+      mostrarNotificacion(
+        nuevoEstado === 'Aprobado'
+          ? 'Registro de horas aprobado correctamente.'
+          : 'Registro desaprobado con observación registrada.',
+        'success'
+      );
       return true;
     } catch (err) {
       console.error('Error al cambiar estado del registro:', err);
-      alert(err.response?.data?.error || 'No se pudo actualizar el estado del registro.');
+      mostrarNotificacion(err.response?.data?.error || 'No se pudo actualizar el estado del registro.', 'error');
       return false;
     } finally {
       setActualizandoId(null);
@@ -129,7 +139,7 @@ export default function SupervisorInicio() {
     e.preventDefault();
     const motivoLimpio = motivoRechazo.trim();
     if (!motivoLimpio) {
-      alert('Por favor escribe el motivo por el cual se desaprueba este registro.');
+      mostrarNotificacion('Por favor escribe el motivo por el cual se desaprueba este registro.', 'warning');
       return;
     }
 
@@ -140,6 +150,7 @@ export default function SupervisorInicio() {
     }
   };
 
+  // Aquí filtro en tiempo real la lista de alumnos según lo que escriba en el buscador
   const usuariosFiltrados = usuarios.filter((u) =>
     `${u.nombre || ''} ${u.apellido || ''} ${u.correo || ''}`.toLowerCase().includes(busqueda.trim().toLowerCase())
   );
@@ -161,11 +172,9 @@ export default function SupervisorInicio() {
             color: 'var(--brand-primary)',
             borderColor: 'var(--border-color)',
             '&:hover': { borderColor: 'var(--brand-primary)', bgcolor: 'rgba(50, 101, 206, 0.04)' },
-            borderRadius: 2.5,
             px: 2.5,
             py: 1,
-            fontWeight: 600,
-            textTransform: 'none'
+            fontWeight: 600
           }}
         >
           Volver a usuarios registrados
@@ -258,16 +267,8 @@ export default function SupervisorInicio() {
         </Typography>
       </Box>
 
-      {/* Esta tarjeta contiene el buscador y la lista de alumnos registrados en mi base de datos */}
-      <Card
-        sx={{
-          borderRadius: 5,
-          bgcolor: 'white',
-          border: '1px solid var(--border-color)',
-          boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
-          p: { xs: 3, sm: 4 }
-        }}
-      >
+      {/* Esta tarjeta contiene el buscador y la lista de alumnos; hereda su diseño base desde MuiCard en main.jsx */}
+      <Card sx={{ p: { xs: 3, sm: 4 } }}>
         <Box
           sx={{
             display: 'flex',
@@ -300,7 +301,7 @@ export default function SupervisorInicio() {
                 )
               }
             }}
-            sx={{ width: { xs: '100%', sm: 320 }, '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+            sx={{ width: { xs: '100%', sm: 320 } }}
           />
         </Box>
 

@@ -4,11 +4,13 @@ import { Box, Typography, Card, Grid, TextField, Button, Divider, IconButton, To
 import { MoreTime, Save, ArrowBack, CloudUpload, AddPhotoAlternate, Close } from '@mui/icons-material';
 import api from '../services/api';
 import { obtenerSesion } from '../utils/sesion';
+import { useNotificacion } from '../utils/notificacion';
 import TarjetaEstudiante from '../Componentes/TarjetaEstudiante';
 
 export default function RegistroHoras() {
-  // Aquí obtengo los datos de mi usuario en sesión para asociarle sus registros de horas
+  // Aquí obtengo los datos de mi usuario en sesión y mi función para alertas Snackbar
   const { usuario: usuarioLogueado, nombreCompleto } = obtenerSesion();
+  const { mostrarNotificacion } = useNotificacion();
   const usuarioId = usuarioLogueado?.id;
   const correoUsuario = usuarioLogueado?.correo || '';
 
@@ -25,25 +27,26 @@ export default function RegistroHoras() {
     if (vistaPrevia) URL.revokeObjectURL(vistaPrevia);
   }, [vistaPrevia]);
 
-  // Esta función me ayuda a validar que el archivo elegido sea una imagen de máximo 5 MB
+  // Esta función me ayuda a validar que el archivo elegido sea una imagen de máximo 5 MB antes de subirlo
   const manejarCambioImagen = (e) => {
     const archivo = e.target.files?.[0];
     if (!archivo) return;
 
     if (!archivo.type.startsWith('image/')) {
-      alert('Por favor selecciona únicamente un archivo de imagen (JPG, PNG, WEBP, etc.).');
+      mostrarNotificacion('Por favor selecciona únicamente un archivo de imagen (JPG, PNG, WEBP, etc.).', 'warning');
       e.target.value = '';
       return;
     }
 
     if (archivo.size > 5 * 1024 * 1024) {
-      alert('La imagen no debe superar los 5 MB.');
+      mostrarNotificacion('La imagen no debe superar los 5 MB.', 'warning');
       e.target.value = '';
       return;
     }
 
     if (vistaPrevia) URL.revokeObjectURL(vistaPrevia);
     setEvidencia(archivo);
+    // Creo una URL temporal en memoria del navegador para mostrar la vista previa instantánea
     setVistaPrevia(URL.createObjectURL(archivo));
   };
 
@@ -59,12 +62,13 @@ export default function RegistroHoras() {
   const guardarRegistro = async (e) => {
     e.preventDefault();
     if (!usuarioId) {
-      alert('No se encontró una sesión activa. Por favor inicia sesión nuevamente.');
+      mostrarNotificacion('No se encontró una sesión activa. Por favor inicia sesión nuevamente.', 'warning');
       return;
     }
 
     setLoading(true);
     try {
+      // Uso FormData en lugar de JSON porque necesito adjuntar el archivo binario de la foto para Multer
       const formData = new FormData();
       formData.append('fecha', fecha);
       formData.append('horas', horas);
@@ -74,13 +78,13 @@ export default function RegistroHoras() {
 
       await api.post('/registros', formData);
 
-      alert('¡Registro guardado con éxito en PostgreSQL!');
+      mostrarNotificacion('¡Registro de horas guardado con éxito!', 'success');
       setActividades('');
       setHoras('');
       quitarEvidencia();
     } catch (error) {
       console.error(error);
-      alert(error.response?.data?.error || 'Error al guardar. Revisa la consola.');
+      mostrarNotificacion(error.response?.data?.error || 'Error al guardar el registro.', 'error');
     } finally {
       setLoading(false);
     }
@@ -101,16 +105,8 @@ export default function RegistroHoras() {
       {/* Aquí coloco mi tarjeta reutilizable con el nombre, correo y rol del usuario actual */}
       <TarjetaEstudiante nombre={nombreCompleto} correo={correoUsuario} />
 
-      {/* Este panel contiene el formulario principal donde registro cada jornada de horas */}
-      <Card
-        sx={{
-          borderRadius: 5,
-          bgcolor: 'white',
-          border: '1px solid var(--border-color)',
-          boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
-          p: { xs: 3, sm: 4 }
-        }}
-      >
+      {/* Este panel hereda bordes redondeados, fondo blanco y sombra desde MuiCard en main.jsx */}
+      <Card sx={{ p: { xs: 3, sm: 4 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
           <MoreTime sx={{ color: 'var(--brand-primary)', fontSize: 30 }} />
           <Typography variant="h6" sx={{ fontWeight: 800, color: '#2D3748' }}>
@@ -131,7 +127,6 @@ export default function RegistroHoras() {
                 required
                 fullWidth
                 slotProps={{ inputLabel: { shrink: true } }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
               />
             </Grid>
 
@@ -145,7 +140,6 @@ export default function RegistroHoras() {
                 required
                 fullWidth
                 slotProps={{ htmlInput: { min: 1, max: 24 } }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
               />
             </Grid>
 
@@ -160,7 +154,6 @@ export default function RegistroHoras() {
                 multiline
                 minRows={5}
                 maxRows={10}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
               />
             </Grid>
 
@@ -211,7 +204,7 @@ export default function RegistroHoras() {
                         variant="outlined"
                         size="small"
                         startIcon={<AddPhotoAlternate fontSize="small" />}
-                        sx={{ color: 'var(--brand-primary)', borderColor: 'var(--border-color)', borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                        sx={{ color: 'var(--brand-primary)', borderColor: 'var(--border-color)', borderRadius: 2, fontWeight: 600 }}
                       >
                         Cambiar
                       </Button>
@@ -253,9 +246,7 @@ export default function RegistroHoras() {
                         '&:hover': { bgcolor: 'rgba(50, 101, 206, 0.06)' },
                         borderRadius: 2,
                         px: 2,
-                        py: 0.8,
-                        fontWeight: 700,
-                        textTransform: 'none'
+                        py: 0.8
                       }}
                     >
                       Subir imagen
@@ -276,11 +267,9 @@ export default function RegistroHoras() {
                 color: 'var(--brand-primary)',
                 borderColor: 'var(--border-color)',
                 '&:hover': { borderColor: 'var(--brand-primary)', bgcolor: 'rgba(50, 101, 206, 0.04)' },
-                borderRadius: 2.5,
                 px: 2.5,
                 py: 1.1,
-                fontWeight: 600,
-                textTransform: 'none'
+                fontWeight: 600
               }}
             >
               Volver al Dashboard
@@ -294,11 +283,8 @@ export default function RegistroHoras() {
               sx={{
                 bgcolor: 'var(--brand-primary)',
                 '&:hover': { bgcolor: 'var(--brand-primary-hover)' },
-                borderRadius: 2.5,
                 px: 3.5,
                 py: 1.2,
-                fontWeight: 700,
-                textTransform: 'none',
                 boxShadow: '0px 4px 12px rgba(50, 101, 206, 0.25)'
               }}
             >

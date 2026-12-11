@@ -4,17 +4,15 @@ import { obtenerSesion } from '../utils/sesion';
 
 // Este componente reutilizable me permite mostrar el nombre, correo, rol y total de horas del usuario
 export default function TarjetaEstudiante({ nombre, correo, totalHoras, rol }) {
+  // Aquí determino si debo mostrar los colores y etiqueta de Supervisor o de Alumno
   const sesion = obtenerSesion();
   const esSupervisor = (rol || sesion.rol).toLowerCase() === 'supervisor';
   const etiquetaRol = esSupervisor ? 'Supervisor' : 'Alumno';
 
   return (
+    // Esta tarjeta hereda automáticamente borderRadius, borde y sombra desde mi theme en main.jsx
     <Card
       sx={{
-        borderRadius: 5,
-        bgcolor: 'white',
-        border: '1px solid var(--border-color)',
-        boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
         p: { xs: 3, sm: 3.5 },
         mb: 3,
         display: 'flex',
@@ -81,7 +79,7 @@ export default function TarjetaEstudiante({ nombre, correo, totalHoras, rol }) {
         </Box>
       </Box>
 
-      {/* Si paso totalHoras como prop, muestro el acumulado del estudiante a la derecha */}
+      {/* Si paso totalHoras como prop (como en Resumen o Supervisor), muestro el acumulado a la derecha */}
       {totalHoras !== undefined && (
         <Box
           sx={{

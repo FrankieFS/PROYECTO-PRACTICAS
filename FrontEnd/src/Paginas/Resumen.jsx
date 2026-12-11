@@ -4,12 +4,14 @@ import { History } from '@mui/icons-material';
 import api from '../services/api';
 import { obtenerSesion } from '../utils/sesion';
 import { generarPdfRegistro } from '../utils/generarPdfRegistro';
+import { useNotificacion } from '../utils/notificacion';
 import TarjetaEstudiante from '../Componentes/TarjetaEstudiante';
 import TarjetaRegistro from '../Componentes/TarjetaRegistro';
 
 export default function Resumen() {
-  // Aquí obtengo los datos del usuario en sesión para consultar sus horas registradas
+  // Aquí obtengo los datos del usuario en sesión y mi función global de alertas Snackbar
   const { usuario: usuarioLogueado, nombreCompleto } = obtenerSesion();
+  const { mostrarNotificacion } = useNotificacion();
   const usuarioId = usuarioLogueado?.id;
   const correoUsuario = usuarioLogueado?.correo || '';
 
@@ -50,10 +52,12 @@ export default function Resumen() {
     setEliminandoId(id);
     try {
       await api.delete(`/registros/${id}`);
+      // Remuevo el registro borrado del estado local para reflejar el cambio al instante
       setRegistros((prev) => prev.filter((reg) => reg.id !== id));
+      mostrarNotificacion('Registro de horas eliminado correctamente.', 'success');
     } catch (err) {
       console.error('Error al eliminar registro:', err);
-      alert(err.response?.data?.error || 'No se pudo eliminar el registro.');
+      mostrarNotificacion(err.response?.data?.error || 'No se pudo eliminar el registro.', 'error');
     } finally {
       setEliminandoId(null);
     }
@@ -73,16 +77,8 @@ export default function Resumen() {
       {/* Aquí coloco mi tarjeta de datos del estudiante junto con el total acumulado */}
       <TarjetaEstudiante nombre={nombreCompleto} correo={correoUsuario} totalHoras={totalHoras} />
 
-      {/* En este panel listo el historial de horas con su botón individual de PDF y eliminar */}
-      <Card
-        sx={{
-          borderRadius: 5,
-          bgcolor: 'white',
-          border: '1px solid var(--border-color)',
-          boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
-          p: { xs: 3, sm: 4 }
-        }}
-      >
+      {/* En este panel listo el historial de horas; su estilo base de tarjeta viene de MuiCard en main.jsx */}
+      <Card sx={{ p: { xs: 3, sm: 4 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
           <History sx={{ color: 'var(--brand-primary)', fontSize: 28 }} />
           <Typography variant="h6" sx={{ fontWeight: 800, color: '#2D3748' }}>

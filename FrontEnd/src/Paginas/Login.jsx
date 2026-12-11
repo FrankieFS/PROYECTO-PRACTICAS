@@ -3,9 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Box, Typography, TextField, Button, Paper } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
 import api from '../services/api';
+import { useNotificacion } from '../utils/notificacion';
 
 export default function Login() {
   const navigate = useNavigate();
+  // Uso mi hook global de notificaciones para mostrar mensajes flotantes (Snackbar) en lugar de alert()
+  const { mostrarNotificacion } = useNotificacion();
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -15,16 +18,19 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
+      // Envío correo y contraseña al endpoint /api/auth/login (que busca tanto en alumnos como en supervisores)
       const { data } = await api.post('/auth/login', { correo: correo.trim(), password });
 
+      // Guardo el usuario y su rol en localStorage para mantener mi sesión activa en las rutas privadas
       localStorage.setItem('usuario', JSON.stringify(data.usuario));
       localStorage.setItem('rol', data.rol);
 
-      alert(`Bienvenido ${data.usuario.nombre}`);
+      mostrarNotificacion(`Bienvenido, ${data.usuario.nombre}`, 'success');
+      // Redirijo automáticamente al panel correspondiente según el rol devuelto por mi backend
       navigate((data.rol || '').toLowerCase() === 'supervisor' ? '/supervisor/inicio' : '/dashboard');
     } catch (error) {
       console.error(error);
-      alert(error.response?.data?.error || 'Correo o contraseña incorrectos.');
+      mostrarNotificacion(error.response?.data?.error || 'Correo o contraseña incorrectos.', 'error');
     } finally {
       setLoading(false);
     }
@@ -33,7 +39,7 @@ export default function Login() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: 'var(--bg-page)', p: 3 }}>
       <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: '400px', borderRadius: 4 }}>
-        <Button component={Link} to="/" startIcon={<ArrowBack />} sx={{ mb: 2, color: 'var(--brand-primary)', textTransform: 'none', px: 0 }}>
+        <Button component={Link} to="/" startIcon={<ArrowBack />} sx={{ mb: 2, color: 'var(--brand-primary)', px: 0 }}>
           Volver
         </Button>
 

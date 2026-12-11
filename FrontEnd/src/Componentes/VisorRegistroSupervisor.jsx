@@ -26,7 +26,7 @@ export default function VisorRegistroSupervisor({
 
   return (
     <>
-      {/* Visor superpuesto del registro seleccionado para leer el escrito completo y acceder a la evidencia */}
+      {/* 1. Visor superpuesto del registro seleccionado para leer el escrito completo y acceder a la evidencia */}
       <Dialog
         open={Boolean(registroActivo) && !verImagenAbierta}
         onClose={onCerrarDetalle}
@@ -151,11 +151,8 @@ export default function VisorRegistroSupervisor({
                     borderColor: 'var(--brand-primary)',
                     bgcolor: '#EFF6FF',
                     '&:hover': { bgcolor: '#DBEAFE', borderColor: 'var(--brand-primary-hover)' },
-                    borderRadius: 2.5,
                     px: 2.5,
-                    py: 0.9,
-                    fontWeight: 700,
-                    textTransform: 'none'
+                    py: 0.9
                   }}
                 >
                   Ver evidencia
@@ -173,16 +170,7 @@ export default function VisorRegistroSupervisor({
                   startIcon={<CheckCircle />}
                   onClick={() => onAprobar(registroActivo.id)}
                   disabled={estilosActivo.esAprobado || actualizandoId === registroActivo.id}
-                  sx={{
-                    bgcolor: '#16A34A',
-                    '&:hover': { bgcolor: '#15803D' },
-                    borderRadius: 2.5,
-                    px: 2.2,
-                    py: 0.9,
-                    fontWeight: 700,
-                    textTransform: 'none',
-                    '&.Mui-disabled': { bgcolor: '#E2E8F0', color: '#94A3B8' }
-                  }}
+                  sx={{ bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' }, px: 2.2, py: 0.9, '&.Mui-disabled': { bgcolor: '#E2E8F0', color: '#94A3B8' } }}
                 >
                   Aprobar
                 </Button>
@@ -198,11 +186,8 @@ export default function VisorRegistroSupervisor({
                     borderColor: '#FCA5A5',
                     bgcolor: '#FEF2F2',
                     '&:hover': { bgcolor: '#FEE2E2', borderColor: '#DC2626' },
-                    borderRadius: 2.5,
                     px: 2.2,
                     py: 0.9,
-                    fontWeight: 700,
-                    textTransform: 'none',
                     '&.Mui-disabled': { color: '#94A3B8', borderColor: '#E2E8F0', bgcolor: '#F8FAFC' }
                   }}
                 >
@@ -214,7 +199,7 @@ export default function VisorRegistroSupervisor({
         )}
       </Dialog>
 
-      {/* Visor lightbox para ampliar la imagen de evidencia encima de la página al pulsar Ver evidencia */}
+      {/* 2. Visor lightbox para ampliar la imagen de evidencia encima de la página al pulsar Ver evidencia */}
       <Dialog
         open={Boolean(registroActivo) && verImagenAbierta}
         onClose={onCerrarImagen}
@@ -260,7 +245,7 @@ export default function VisorRegistroSupervisor({
         </Box>
       </Dialog>
 
-      {/* Globo modal para que el supervisor indique el motivo de desaprobación del registro */}
+      {/* 3. Globo modal para que el supervisor indique el motivo de desaprobación del registro */}
       <Dialog
         open={Boolean(registroParaRechazar)}
         onClose={() => !actualizandoId && onCerrarRechazo()}
@@ -296,7 +281,7 @@ export default function VisorRegistroSupervisor({
             minRows={4}
             maxRows={8}
             autoFocus
-            sx={{ mb: 3, '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+            sx={{ mb: 3 }}
           />
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5 }}>
@@ -305,7 +290,7 @@ export default function VisorRegistroSupervisor({
               variant="outlined"
               disabled={Boolean(actualizandoId)}
               onClick={onCerrarRechazo}
-              sx={{ color: '#475569', borderColor: 'var(--border-color)', borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
+              sx={{ color: '#475569', borderColor: 'var(--border-color)', fontWeight: 600 }}
             >
               Cancelar
             </Button>
@@ -314,7 +299,7 @@ export default function VisorRegistroSupervisor({
               variant="contained"
               disabled={Boolean(actualizandoId)}
               startIcon={<Cancel />}
-              sx={{ bgcolor: '#DC2626', '&:hover': { bgcolor: '#B91C1C' }, borderRadius: 2.5, px: 2.5, fontWeight: 700, textTransform: 'none' }}
+              sx={{ bgcolor: '#DC2626', '&:hover': { bgcolor: '#B91C1C' }, px: 2.5 }}
             >
               {actualizandoId ? 'Guardando...' : 'Confirmar desaprobación'}
             </Button>

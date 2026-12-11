@@ -13,7 +13,7 @@ de la página cuenta en tiempo real las horas realizadas, pendientes y por aprob
 Para esto se hará uso de tecnologías como:
 - Servicios de API's
 - Lenguajes de promgramación en HTML, JS, CSS y una estructura de carpetas para tener una mejor presentación.
-- Conexión a base de datos para el registro de datos tanto para usuarios, supervisores y administradores.
+- Conexión a base de datos para el registro de datos de usuarios (alumnos) y supervisores.
 - como herramientas adicionales un contenedor en Docker.
 
 El alcanze de este proyecto aun se encuentra en un LocalHost.
@@ -48,7 +48,7 @@ El alcanze de este proyecto aun se encuentra en un LocalHost.
 ### Endpoints de Registro de Horas
 | Método |              Endpoint                |                    Descripción                     |
 |--------|--------------------------------------|----------------------------------------------------|
-| POST   | `/api/registros`                     | Registrar horas de actividad (con evidencia`)      |
+| POST   | `/api/registros`                     | Registrar horas de actividad (con evidencia)       |
 | GET    | `/api/registros/usuario/{usuarioId}` | Listar registros de horas de un estudiante         |
 | PATCH  | `/api/registros/{id}/estado`         | Aprobar o desaprobar (con observación) un registro |
 | DELETE | `/api/registros/{id}`                | Eliminar un registro no aprobado                   |
@@ -64,7 +64,7 @@ El alcanze de este proyecto aun se encuentra en un LocalHost.
 ```text
 PROYECTO PRACTICAS/
 │
-├── 📂 db/                              # Scripts SQL de respaldo
+├── 📂 db/                              # Script SQL para crear las 3 tablas en PostgreSQL (DBeaver)
 │   └── 📄 usuarios.sql
 │
 ├── 📂 prisma/                          # Esquema de base de datos Prisma ORM
@@ -79,6 +79,7 @@ PROYECTO PRACTICAS/
 │   │   ├── 📂 Componentes/             # Componentes reutilizables de la interfaz
 │   │   │   ├── ⚛️ Layout.jsx
 │   │   │   ├── ⚛️ MetaHorasCard.jsx
+│   │   │   ├── ⚛️ NotificacionProvider.jsx
 │   │   │   ├── ⚛️ TarjetaEstudiante.jsx
 │   │   │   ├── ⚛️ TarjetaRegistro.jsx
 │   │   │   └── ⚛️ VisorRegistroSupervisor.jsx
@@ -94,9 +95,10 @@ PROYECTO PRACTICAS/
 │   │   │   └── ⚛️ Resumen.jsx
 │   │   ├── 📂 services/                # Cliente HTTP centralizado (Axios)
 │   │   │   └── ⚙️ api.js
-│   │   ├── 📂 utils/                   # Utilidades del frontend (PDF, sesión, estados)
+│   │   ├── 📂 utils/                   # Utilidades del frontend (PDF, sesión, notificaciones, estados)
 │   │   │   ├── 🔧 estadoRegistro.js
 │   │   │   ├── 🔧 generarPdfRegistro.js
+│   │   │   ├── 🔧 notificacion.js
 │   │   │   └── 🔧 sesion.js
 │   │   ├── 🎨 styles.css               # Variables globales y estilos base
 │   │   ├── ⚛️ App.jsx                  # Configuración de rutas públicas y privadas
@@ -150,12 +152,13 @@ PROYECTO PRACTICAS/
 ```
 
 ## 🚀 Cómo ejecutar el proyecto localmente
-1. Clonar el repositorio.
+1. Clonar el repositorio y encender el contenedor Docker con PostgreSQL.
 2. Instalar dependencias del Backend: `npm install` (en la raíz).
-3. Instalar dependencias del Frontend: `cd frontend` y luego `npm install`.
-4. Levantar el Backend: `npm run dev` (en la raíz).
-5. Levantar el Frontend: `npm run dev` (dentro de la carpeta `frontend`).
+3. Sincronizar las tablas en PostgreSQL: `npx prisma db push --config prisma7.config.ts` (o ejecutar `db/usuarios.sql` en DBeaver).
+4. Instalar dependencias del Frontend: `cd frontend` y luego `npm install`.
+5. Levantar el Backend: `npm run dev` (en la raíz).
+6. Levantar el Frontend: `npm run dev` (dentro de la carpeta `frontend`).
 
 
-Tecnologías que fueron usadas para este proyecto: 
-Node.js, Express, PostgreSQL con DBeaber, Prisma ORM, React, Vite, CSS puro, Docker para contenerización, Git y GitHub para control de versiones, Visual Studio Code como IDE y Postman para pruebas de API.
+Tecnologías que fueron usadas para este proyecto:
+Node.js, Express, PostgreSQL con DBeaver, Prisma ORM, bcryptjs, Multer, React, Vite, Material UI (`@mui/material` y `@mui/icons-material`), jsPDF, CSS, Docker para contenerización, Git y GitHub para control de versiones, Visual Studio Code como IDE y Postman para pruebas de API.

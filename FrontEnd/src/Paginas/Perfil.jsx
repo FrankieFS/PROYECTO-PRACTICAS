@@ -4,9 +4,12 @@ import { Box, Typography, Card, Grid, Chip, Divider, Button, TextField } from '@
 import { School, SupervisorAccount, Email, Person, Badge, CalendarMonth, ArrowBack, Edit, Save, Close } from '@mui/icons-material';
 import api from '../services/api';
 import { obtenerSesion, formatearFecha, formatearFechaInput } from '../utils/sesion';
+import { useNotificacion } from '../utils/notificacion';
 
 export default function Perfil() {
+  // Leo mi sesión inicial y obtengo mi función de notificaciones Snackbar
   const sesionInicial = obtenerSesion();
+  const { mostrarNotificacion } = useNotificacion();
   const [usuarioLogueado, setUsuarioLogueado] = useState(sesionInicial.usuario);
   const { esSupervisor, etiquetaRol } = sesionInicial;
 
@@ -56,31 +59,34 @@ export default function Perfil() {
   const guardarCambios = async (e) => {
     e.preventDefault();
     if (!usuarioLogueado?.id) {
-      alert('No se encontró una sesión activa.');
+      mostrarNotificacion('No se encontró una sesión activa.', 'warning');
       return;
     }
 
     setGuardando(true);
     try {
+      // Selecciono automáticamente el endpoint según si la cuenta activa es supervisor o alumno
       const endpoint = esSupervisor ? '/supervisores' : '/usuarios';
       const payload = {
         nombre: formData.nombre.trim(),
         apellido: formData.apellido.trim(),
         correo: formData.correo.trim(),
         fecha_nacimiento: formData.fecha_nacimiento || null,
+        // Solo envío la nueva clave si el usuario escribió algo; si queda vacía, el backend conserva la anterior
         ...(formData.clave.trim() && { clave: formData.clave })
       };
 
       const { data } = await api.put(`${endpoint}/${usuarioLogueado.id}`, payload);
       const perfilActualizado = esSupervisor ? data.supervisor : data.usuario;
 
+      // Actualizo tanto el estado en pantalla como el localStorage para que el resto de vistas vean los cambios
       setUsuarioLogueado(perfilActualizado);
       localStorage.setItem('usuario', JSON.stringify(perfilActualizado));
       setEditando(false);
-      alert('¡Perfil actualizado correctamente!');
+      mostrarNotificacion('¡Perfil actualizado correctamente!', 'success');
     } catch (error) {
       console.error('Error al actualizar perfil:', error);
-      alert(error.response?.data?.error || 'No se pudo actualizar el perfil.');
+      mostrarNotificacion(error.response?.data?.error || 'No se pudo actualizar el perfil.', 'error');
     } finally {
       setGuardando(false);
     }
@@ -97,17 +103,8 @@ export default function Perfil() {
         </Typography>
       </Box>
 
-      {/* En esta tarjeta organizo los datos personales, la etiqueta de rol y la edición de mi cuenta */}
-      <Card
-        sx={{
-          borderRadius: 5,
-          bgcolor: 'white',
-          border: '1px solid var(--border-color)',
-          boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
-          p: { xs: 3, sm: 4 },
-          mb: 3
-        }}
-      >
+      {/* En esta tarjeta organizo los datos personales y la edición; su estilo base viene de MuiCard en main.jsx */}
+      <Card sx={{ p: { xs: 3, sm: 4 }, mb: 3 }}>
         <Box
           sx={{
             display: 'flex',
@@ -174,11 +171,8 @@ export default function Perfil() {
               sx={{
                 bgcolor: 'var(--brand-primary)',
                 '&:hover': { bgcolor: 'var(--brand-primary-hover)' },
-                borderRadius: 2.5,
                 px: 2.5,
                 py: 1,
-                fontWeight: 700,
-                textTransform: 'none',
                 boxShadow: '0px 4px 12px rgba(50, 101, 206, 0.22)'
               }}
             >
@@ -197,19 +191,19 @@ export default function Perfil() {
 
             <Grid container spacing={2.5}>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField label="Nombre" name="nombre" value={formData.nombre} onChange={handleChange} required fullWidth sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }} />
+                <TextField label="Nombre" name="nombre" value={formData.nombre} onChange={handleChange} required fullWidth />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField label="Apellido" name="apellido" value={formData.apellido} onChange={handleChange} required fullWidth sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }} />
+                <TextField label="Apellido" name="apellido" value={formData.apellido} onChange={handleChange} required fullWidth />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField label="Correo institucional" type="email" name="correo" value={formData.correo} onChange={handleChange} required fullWidth sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }} />
+                <TextField label="Correo institucional" type="email" name="correo" value={formData.correo} onChange={handleChange} required fullWidth />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField label="Fecha de nacimiento" type="date" name="fecha_nacimiento" value={formData.fecha_nacimiento} onChange={handleChange} slotProps={{ inputLabel: { shrink: true } }} fullWidth sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }} />
+                <TextField label="Fecha de nacimiento" type="date" name="fecha_nacimiento" value={formData.fecha_nacimiento} onChange={handleChange} slotProps={{ inputLabel: { shrink: true } }} fullWidth />
               </Grid>
               <Grid size={{ xs: 12 }}>
-                <TextField label="Nueva contraseña (opcional)" type="password" name="clave" placeholder="Déjalo vacío si deseas mantener tu contraseña actual" value={formData.clave} onChange={handleChange} fullWidth sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }} />
+                <TextField label="Nueva contraseña (opcional)" type="password" name="clave" placeholder="Déjalo vacío si deseas mantener tu contraseña actual" value={formData.clave} onChange={handleChange} fullWidth />
               </Grid>
             </Grid>
 
@@ -220,7 +214,7 @@ export default function Perfil() {
                 disabled={guardando}
                 startIcon={<Close />}
                 onClick={() => setEditando(false)}
-                sx={{ color: '#475569', borderColor: 'var(--border-color)', borderRadius: 2.5, px: 2.5, py: 1, fontWeight: 600, textTransform: 'none' }}
+                sx={{ color: '#475569', borderColor: 'var(--border-color)', px: 2.5, py: 1, fontWeight: 600 }}
               >
                 Cancelar
               </Button>
@@ -229,7 +223,7 @@ export default function Perfil() {
                 variant="contained"
                 disabled={guardando}
                 startIcon={<Save />}
-                sx={{ bgcolor: 'var(--brand-primary)', '&:hover': { bgcolor: 'var(--brand-primary-hover)' }, borderRadius: 2.5, px: 3, py: 1, fontWeight: 700, textTransform: 'none', boxShadow: '0px 4px 12px rgba(50, 101, 206, 0.25)' }}
+                sx={{ bgcolor: 'var(--brand-primary)', '&:hover': { bgcolor: 'var(--brand-primary-hover)' }, px: 3, py: 1, boxShadow: '0px 4px 12px rgba(50, 101, 206, 0.25)' }}
               >
                 {guardando ? 'Guardando...' : 'Guardar cambios'}
               </Button>
@@ -267,11 +261,9 @@ export default function Perfil() {
                   color: 'var(--brand-primary)',
                   borderColor: 'var(--border-color)',
                   '&:hover': { borderColor: 'var(--brand-primary)', bgcolor: 'rgba(50, 101, 206, 0.04)' },
-                  borderRadius: 2.5,
                   px: 2.5,
                   py: 1.1,
-                  fontWeight: 600,
-                  textTransform: 'none'
+                  fontWeight: 600
                 }}
               >
                 {esSupervisor ? 'Volver al Inicio' : 'Volver al Dashboard'}
