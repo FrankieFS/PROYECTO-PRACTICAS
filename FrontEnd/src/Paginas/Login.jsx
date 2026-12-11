@@ -1,7 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import axios from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
 import { Box, Typography, TextField, Button, Paper } from '@mui/material';
+import { ArrowBack } from '@mui/icons-material';
+import api from '../services/api';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -9,25 +10,21 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Este bloque me permite validar las credenciales contra mi backend y guardar la sesión en localStorage
   const iniciarSesion = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Aquí haremos una petición a un nuevo endpoint que crearemos en el backend
-      const respuesta = await axios.post('http://localhost:3000/api/auth/login', {
-        correo,
-        password
-      });
+      const { data } = await api.post('/auth/login', { correo: correo.trim(), password });
 
-      // Guardamos los datos del usuario en el LocalStorage para usarlos en toda la app
-      localStorage.setItem('usuario', JSON.stringify(respuesta.data.usuario));
-      localStorage.setItem('rol', respuesta.data.rol);
+      localStorage.setItem('usuario', JSON.stringify(data.usuario));
+      localStorage.setItem('rol', data.rol);
 
-      alert(`Bienvenido ${respuesta.data.usuario.nombre}`);
-      navigate('/registro-horas'); // Lo enviamos a la página de horas
+      alert(`Bienvenido ${data.usuario.nombre}`);
+      navigate((data.rol || '').toLowerCase() === 'supervisor' ? '/supervisor/inicio' : '/dashboard');
     } catch (error) {
       console.error(error);
-      alert('Correo o contraseña incorrectos.');
+      alert(error.response?.data?.error || 'Correo o contraseña incorrectos.');
     } finally {
       setLoading(false);
     }
@@ -36,8 +33,14 @@ export default function Login() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: 'var(--bg-page)', p: 3 }}>
       <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: '400px', borderRadius: 4 }}>
-        <Typography variant="h5" sx={{ mb: 3, fontWeight: 'bold', textAlign: 'center' }}>Iniciar Sesión</Typography>
-        
+        <Button component={Link} to="/" startIcon={<ArrowBack />} sx={{ mb: 2, color: 'var(--brand-primary)', textTransform: 'none', px: 0 }}>
+          Volver
+        </Button>
+
+        <Typography variant="h5" sx={{ mb: 3, fontWeight: 'bold', textAlign: 'center' }}>
+          Iniciar Sesión
+        </Typography>
+
         <form onSubmit={iniciarSesion} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <TextField label="Correo Institucional" type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} required fullWidth />
           <TextField label="Contraseña" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required fullWidth />

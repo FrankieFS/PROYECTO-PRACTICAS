@@ -1,41 +1,35 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { CssBaseline, ThemeProvider, createTheme } from '@mui/material';
+import './styles.css';
+import App from './App.jsx';
 
-
-import { ThemeProvider, createTheme } from '@mui/material/styles'; // Importa los themas de MUI
-import CssBaseline from '@mui/material/CssBaseline'; // Para normalizar estilos y aplicar el tema de MUI
-
-
-import './styles.css'
-import App from './App.jsx'
-
+// Aquí configuro mi tema global de Material UI con los colores y tipografía de mi proyecto
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#3265ce', // El Azul de la plataforma SGA
+      main: '#3265ce'
     },
     background: {
-      default: '#f4f7fb', // Color de fondo de la página
-    },
+      default: '#f4f7fb'
+    }
   },
   typography: {
-    fontFamily: "'Inter', system-ui, sans-serif",
-  },
+    fontFamily: "'Inter', system-ui, sans-serif"
+  }
 });
 
-
-createRoot(document.getElementById("root")).render(
+// En este bloque monto mi aplicación React con el tema de MUI y el enrutador principal
+createRoot(document.getElementById('root')).render(
   <StrictMode>
-    
     <ThemeProvider theme={theme}>
-      <CssBaseline /> {/* CssBaseline reseteará mis estilos por defecto del navegador */}
-      
-      {/* BrowserRouter me ayudará para que funcionen los <Link> y las rutas */}
+      {/* CssBaseline me ayuda a normalizar los estilos por defecto del navegador */}
+      <CssBaseline />
+      {/* BrowserRouter me permite navegar entre las distintas pantallas usando <Link> y <Routes> */}
       <BrowserRouter>
         <App />
       </BrowserRouter>
-      
     </ThemeProvider>
   </StrictMode>
 );

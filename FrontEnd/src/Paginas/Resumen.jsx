@@ -1,53 +1,118 @@
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Box, Typography, Card, Divider } from '@mui/material';
+import { History } from '@mui/icons-material';
+import api from '../services/api';
+import { obtenerSesion } from '../utils/sesion';
+import { generarPdfRegistro } from '../utils/generarPdfRegistro';
+import TarjetaEstudiante from '../Componentes/TarjetaEstudiante';
+import TarjetaRegistro from '../Componentes/TarjetaRegistro';
 
 export default function Resumen() {
+  // Aquí obtengo los datos del usuario en sesión para consultar sus horas registradas
+  const { usuario: usuarioLogueado, nombreCompleto } = obtenerSesion();
+  const usuarioId = usuarioLogueado?.id;
+  const correoUsuario = usuarioLogueado?.correo || '';
+
+  const [registros, setRegistros] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [eliminandoId, setEliminandoId] = useState(null);
+
+  // Este bloque me ayuda a traer desde mi backend todos los registros guardados del usuario actual
+  useEffect(() => {
+    const cargarRegistros = async () => {
+      if (!usuarioId) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setError('');
+        const { data } = await api.get(`/registros/usuario/${usuarioId}`);
+        setRegistros(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error('Error al cargar registros en Resumen:', err);
+        setError('No se pudo cargar el historial de horas.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    cargarRegistros();
+  }, [usuarioId]);
+
+  const totalHoras = registros.reduce((total, reg) => total + Number(reg.horas || 0), 0);
+
+  // Esta función me permite eliminar un registro pendiente desde la vista de Resumen
+  const eliminarRegistro = async (id) => {
+    if (!window.confirm('¿Seguro que deseas eliminar este registro de horas?')) return;
+
+    setEliminandoId(id);
+    try {
+      await api.delete(`/registros/${id}`);
+      setRegistros((prev) => prev.filter((reg) => reg.id !== id));
+    } catch (err) {
+      console.error('Error al eliminar registro:', err);
+      alert(err.response?.data?.error || 'No se pudo eliminar el registro.');
+    } finally {
+      setEliminandoId(null);
+    }
+  };
+
   return (
-    <main className="page-container">
-      <header className="page-header">
-        <h1 className="page-title">Resumen de horas</h1>
-        <p className="page-subtitle">Vinculación y prácticas preprofesionales</p>
-      </header>
+    <Box sx={{ width: '100%', maxWidth: 1000, mx: 'auto', mt: 4, mb: 4, px: { xs: 2, md: 0 } }}>
+      <Box sx={{ mb: 4, textAlign: 'center' }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, color: '#222', mb: 1 }}>
+          Resumen de Horas
+        </Typography>
+        <Typography variant="subtitle1" sx={{ color: 'var(--text-secondary)' }}>
+          Prácticas preprofesionales
+        </Typography>
+      </Box>
 
-      <nav className="page-nav">
-        <Link to="/" className="nav-link nav-link--active">Registro de horas</Link>
-        <Link to="/alumnos-supervisores" className="nav-link">Alumnos y supervisores</Link>
-      </nav>
+      {/* Aquí coloco mi tarjeta de datos del estudiante junto con el total acumulado */}
+      <TarjetaEstudiante nombre={nombreCompleto} correo={correoUsuario} totalHoras={totalHoras} />
 
-      <section className="card summary-banner">
-        <div className="student-info summary-banner__student">
-          <span className="student-label">Estudiante</span>
-          <p className="student-name">Fierro Suárez Franklin Estuardo</p>
-        </div>
-        <div className="summary-banner__total">
-          <span className="student-label">Total registrado</span>
-          <p className="summary-total-value">18 h</p>
-        </div>
-      </section>
+      {/* En este panel listo el historial de horas con su botón individual de PDF y eliminar */}
+      <Card
+        sx={{
+          borderRadius: 5,
+          bgcolor: 'white',
+          border: '1px solid var(--border-color)',
+          boxShadow: '0px 8px 24px rgba(0,0,0,0.05)',
+          p: { xs: 3, sm: 4 }
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
+          <History sx={{ color: 'var(--brand-primary)', fontSize: 28 }} />
+          <Typography variant="h6" sx={{ fontWeight: 800, color: '#2D3748' }}>
+            Historial de horas registradas
+          </Typography>
+        </Box>
 
-      <section className="card card--detail">
-        <div className="card-header-row">
-          <h2 className="card-title">Registros de horas</h2>
-          <button className="btn btn--primary">Generar reporte PDF</button>
-        </div>
+        <Divider sx={{ mb: 3 }} />
 
-        <div className="data-table">
-          <div className="table-row table-row--records-summary table-row--header">
-            <span>Fecha</span>
-            <span>Horas</span>
-            <span>Actividad</span>
-          </div>
-          <Link to="/detalle-registro" className="table-row table-row--records-summary">
-            <span>20 / 10 / 2026</span>
-            <span>4 h</span>
-            <span>Preparación de recursos digitales para taller comunitario</span>
-          </Link>
-          <Link to="/detalle-registro" className="table-row table-row--records-summary">
-            <span>18 / 10 / 2026</span>
-            <span>6 h</span>
-            <span>Apoyo en diseño de materiales de difusión</span>
-          </Link>
-        </div>
-      </section>
-    </main>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {loading ? (
+            <Typography sx={{ color: '#718096', py: 2 }}>Cargando historial...</Typography>
+          ) : error ? (
+            <Typography sx={{ color: '#DC2626', py: 2 }}>{error}</Typography>
+          ) : registros.length === 0 ? (
+            <Typography sx={{ color: '#718096', py: 2 }}>No hay registros de horas guardados todavía.</Typography>
+          ) : (
+            registros.map((reg) => (
+              <TarjetaRegistro
+                key={reg.id}
+                registro={reg}
+                variante="resumen"
+                onEliminar={eliminarRegistro}
+                onGenerarPdf={(registro) => generarPdfRegistro(registro, usuarioLogueado)}
+                eliminando={eliminandoId === reg.id}
+              />
+            ))
+          )}
+        </Box>
+      </Card>
+    </Box>
   );
 }
